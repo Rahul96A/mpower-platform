@@ -1,0 +1,64 @@
+# compiled output
+dist
+tmp
+out-tsc
+bazel-out
+
+# dependencies
+node_modules
+
+# IDEs and editors
+.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+
+# misc
+/.angular
+.sass-cache
+connect.lock
+coverage
+libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Prisma
+prisma/migrations
+!prisma/migrations/.gitkeep
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+secrets/
+
+# Nx
+.nx/cache
+.nx/workspace-data
+migrations.json
+
+# Docker volumes / local data
+postgres-data/
+redis-data/
+
+# Logs
+logs
+*.log
+
+# Build artifacts
+*.tsbuildinfo

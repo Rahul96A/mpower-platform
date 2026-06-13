@@ -1,0 +1,8 @@
+{
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    { "path": "./apps/agent-desktop/tsconfig.app.json" },
+    { "path": "./apps/api/tsconfig.app.json" }
+  ]
+}

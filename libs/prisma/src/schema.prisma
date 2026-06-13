@@ -1,0 +1,410 @@
+// prisma/schema.prisma
+// AetherCC / mPower Platform - COMPLETE production Prisma schema
+// Aligned to 11 modules, multi-tenant, event-sourcing friendly (outbox)
+// Usage: npx prisma generate && npx prisma migrate dev
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                    String       @id @default(uuid())
+  name                  String
+  slug                  String       @unique
+  status                String       @default("ACTIVE") // TenantStatus
+  plan                  String       @default("STARTER") // PlanType
+  timezone              String       @default("Asia/Kolkata")
+  locale                String       @default("en-IN")
+  currency              String       @default("INR")
+  maxAgents             Int          @default(25)
+  maxInteractionsPerDay Int          @default(5000)
+  storageQuotaMb        Int          @default(10240)
+  settings              Json         @default("{}")
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  memberships Membership[]
+  agents      AgentProfile[]
+  queues      Queue[]
+  skills      Skill[]
+  interactions Interaction[]
+  contacts    Contact[]
+  cases       Case[]
+  articles    Article[]
+  auditLogs   AuditLog[]
+  outbox      OutboxMessage[]
+  accounts    Account[]
+  schedules   Schedule[]
+  adherence   AdherenceLog[]
+  categories  Category[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String
+  passwordHash  String?
+  fullName      String
+  phone         String?
+  avatarUrl     String?
+  isActive      Boolean   @default(true)
+  mfaEnabled    Boolean   @default(false)
+  mfaSecret     String?
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  memberships Membership[]
+  auditLogs   AuditLog[]   @relation("ActorAuditLogs")
+
+  @@unique([email])
+  @@index([isActive])
+}
+
+model Membership {
+  id        String   @id @default(uuid())
+  userId    String
+  tenantId  String
+  roles     String[] // Role[]
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  tenantId    String?
+  actorUserId String?
+  action      String
+  entityType  String?
+  entityId    String?
+  before      Json?
+  after       Json?
+  ip          String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  actor  User?  @relation("ActorAuditLogs", fields: [actorUserId], references: [id])
+  tenant Tenant? @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([action, createdAt])
+}
+
+model OutboxMessage {
+  id            String    @id @default(uuid())
+  tenantId      String
+  aggregateType String
+  aggregateId   String
+  eventType     String
+  payload       Json
+  occurredAt    DateTime  @default(now())
+  processedAt   DateTime?
+  attempts      Int       @default(0)
+  lastError     String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([processedAt])
+  @@index([tenantId, occurredAt])
+}
+
+// ===================== CONTACT CENTER =====================
+
+model AgentProfile {
+  id                    String   @id @default(uuid())
+  tenantId              String
+  userId                String   @unique
+  displayName           String
+  skills                String[]
+  maxConcurrent         Int      @default(3)
+  status                String   @default("OFFLINE")
+  statusReason          String?
+  lastStatusAt          DateTime @default(now())
+  currentInteractionId  String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  queues       QueueMembership[]
+  interactions Interaction[] @relation("AgentInteractions")
+
+  @@index([tenantId, status])
+}
+
+model Queue {
+  id               String   @id @default(uuid())
+  tenantId         String
+  name             String
+  description      String?
+  priority         Int      @default(100)
+  skillCodes       String[]
+  maxWaitSeconds   Int      @default(300)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  tenant       Tenant             @relation(fields: [tenantId], references: [id])
+  memberships  QueueMembership[]
+  interactions Interaction[]
+  routingRules RoutingRule[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isActive])
+}
+
+model QueueMembership {
+  id       String @id @default(uuid())
+  queueId  String
+  agentId  String
+  priority Int    @default(0)
+
+  queue Queue        @relation(fields: [queueId], references: [id])
+  agent AgentProfile @relation(fields: [agentId], references: [id])
+
+  @@unique([queueId, agentId])
+}
+
+model Skill {
+  id          String @id @default(uuid())
+  tenantId    String
+  code        String
+  name        String
+  description String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, code])
+}
+
+model RoutingRule {
+  id         String  @id @default(uuid())
+  tenantId   String
+  queueId    String
+  priority   Int     @default(0)
+  conditions Json
+  action     Json
+  isActive   Boolean @default(true)
+
+  queue Queue @relation(fields: [queueId], references: [id])
+}
+
+model Interaction {
+  id              String   @id @default(uuid())
+  tenantId        String
+  channel         String   // ChannelType
+  direction       String   // Direction
+  status          String   @default("QUEUED")
+  queueId         String?
+  assignedAgentId String?
+  contactId       String?
+  caseId          String?
+  subject         String?
+  startedAt       DateTime @default(now())
+  answeredAt      DateTime?
+  endedAt         DateTime?
+  durationSeconds Int?
+  waitSeconds     Int?
+  metadata        Json     @default("{}")
+  transcript      Json?
+  summary         String?
+  sentiment       String?
+  recordingUrl    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id])
+  queue    Queue?        @relation(fields: [queueId], references: [id])
+  agent    AgentProfile? @relation("AgentInteractions", fields: [assignedAgentId], references: [id])
+  contact  Contact?      @relation(fields: [contactId], references: [id])
+  messages Message[]
+  activities Activity[]
+
+  @@index([tenantId, status, startedAt])
+  @@index([tenantId, assignedAgentId, startedAt])
+}
+
+model Message {
+  id            String   @id @default(uuid())
+  tenantId      String
+  interactionId String
+  channel       String
+  direction     String
+  from          String
+  to            String
+  content       String
+  contentType   String   @default("text/plain")
+  externalId    String?
+  sentAt        DateTime @default(now())
+  metadata      Json?
+
+  interaction Interaction @relation(fields: [interactionId], references: [id])
+
+  @@index([tenantId, interactionId, sentAt])
+  @@unique([tenantId, externalId])
+}
+
+// ===================== CRM =====================
+
+model Contact {
+  id         String   @id @default(uuid())
+  tenantId   String
+  fullName   String
+  phones     String[]
+  emails     String[]
+  attributes Json     @default("{}")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id])
+  cases        Case[]
+  activities   Activity[]
+  interactions Interaction[]
+
+  @@index([tenantId, fullName])
+}
+
+model Account {
+  id         String   @id @default(uuid())
+  tenantId   String
+  name       String
+  domain     String?
+  attributes Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+}
+
+model Case {
+  id          String   @id @default(uuid())
+  tenantId    String
+  contactId   String?
+  accountId   String?
+  subject     String
+  description String?
+  priority    String   @default("MEDIUM")
+  status      String   @default("OPEN")
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resolvedAt  DateTime?
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  contact  Contact? @relation(fields: [contactId], references: [id])
+  activities Activity[]
+
+  @@index([tenantId, status, priority])
+}
+
+model Activity {
+  id            String   @id @default(uuid())
+  tenantId      String
+  interactionId String?
+  caseId        String?
+  contactId     String?
+  type          String
+  description   String
+  actorUserId   String?
+  createdAt     DateTime @default(now())
+
+  interaction Interaction? @relation(fields: [interactionId], references: [id])
+  case        Case?        @relation(fields: [caseId], references: [id])
+  contact     Contact?     @relation(fields: [contactId], references: [id])
+
+  @@index([tenantId, createdAt])
+}
+
+// ===================== KNOWLEDGE BASE =====================
+
+model Article {
+  id          String   @id @default(uuid())
+  tenantId    String
+  categoryId  String?
+  title       String
+  content     String
+  tags        String[]
+  isPublished Boolean  @default(false)
+  // embedding vector(1536) - enable pgvector extension and use raw queries or a separate table for now
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id])
+
+  @@index([tenantId, isPublished])
+  // @@fulltext([title, content])  -- Postgres FTS; enable via migration + raw query or separate tsvector column for full production
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  tenantId String
+  name     String
+  parentId String?
+
+  tenant   Tenant     @relation(fields: [tenantId], references: [id])
+  articles Article[]
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+
+  @@index([tenantId])
+}
+
+// ===================== WFM (BASIC) =====================
+
+model Schedule {
+  id        String   @id @default(uuid())
+  tenantId  String
+  agentId   String
+  startAt   DateTime
+  endAt     DateTime
+  type      String   @default("SHIFT")
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, agentId, startAt])
+}
+
+model AdherenceLog {
+  id               String   @id @default(uuid())
+  tenantId         String
+  agentId          String
+  timestamp        DateTime @default(now())
+  expectedStatus   String
+  actualStatus     String
+  varianceSeconds  Int?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+}
+
+// ===================== AI =====================
+
+model AiArtifact {
+  id            String   @id @default(uuid())
+  tenantId      String
+  interactionId String?
+  type          String   // AiArtifactType
+  model         String?
+  promptHash    String?
+  inputTokens   Int?
+  outputTokens  Int?
+  costCents     Int?
+  result        Json
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, interactionId, type])
+}
+
+// Extend with FeatureFlag, IntegrationConfig, Subscription etc as needed.

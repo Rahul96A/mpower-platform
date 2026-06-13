@@ -1,0 +1,49 @@
+{
+  "name": "agent-desktop",
+  "projectType": "application",
+  "sourceRoot": "apps/agent-desktop/src",
+  "prefix": "app",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "options": {
+        "outputPath": "dist/apps/agent-desktop",
+        "index": "apps/agent-desktop/src/index.html",
+        "browser": "apps/agent-desktop/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/agent-desktop/tsconfig.app.json",
+        "assets": ["apps/agent-desktop/src/assets"],
+        "styles": ["apps/agent-desktop/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            { "type": "initial", "maximumWarning": "2mb", "maximumError": "3mb" }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "configurations": {
+        "production": { "buildTarget": "agent-desktop:build:production" },
+        "development": { "buildTarget": "agent-desktop:build:development" }
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "proxyConfig": "apps/agent-desktop/proxy.conf.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

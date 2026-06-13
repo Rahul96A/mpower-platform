@@ -1,0 +1,32 @@
+@use '@angular/material' as mat;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Enterprise dark theme for Indian contact centers - high contrast, calm */
+:root {
+  --mat-sys-primary: #10b981;
+}
+
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  height: 100%;
+}
+
+/* Material dark overrides */
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: #18181b;
+  border-radius: 10px;
+}
+
+/* AG Grid future theming placeholder */
+.ag-theme-alpine-dark {
+  --ag-background-color: #18181b;
+  --ag-header-background-color: #27272a;
+}
+
+/* Nice softphone / queue polish */
+button[mat-raised-button] {
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}

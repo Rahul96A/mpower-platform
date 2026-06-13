@@ -1,0 +1,92 @@
+// Shared Enums - single source of truth for FE + BE
+
+export enum Role {
+  PLATFORM_OWNER = 'PLATFORM_OWNER',
+  TENANT_OWNER = 'TENANT_OWNER',
+  TENANT_ADMIN = 'TENANT_ADMIN',
+  SUPERVISOR = 'SUPERVISOR',
+  AGENT = 'AGENT',
+  VIEWER = 'VIEWER',
+}
+
+export enum TenantStatus {
+  ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  TRIAL_EXPIRED = 'TRIAL_EXPIRED',
+  DELETED = 'DELETED',
+}
+
+export enum PlanType {
+  STARTER = 'STARTER',
+  PROFESSIONAL = 'PROFESSIONAL',
+  ENTERPRISE = 'ENTERPRISE',
+  CUSTOM = 'CUSTOM',
+}
+
+export enum AgentStatus {
+  OFFLINE = 'OFFLINE',
+  AVAILABLE = 'AVAILABLE',
+  BUSY = 'BUSY',
+  BREAK = 'BREAK',
+  TRAINING = 'TRAINING',
+  AFTER_CALL_WORK = 'AFTER_CALL_WORK',
+}
+
+export enum ChannelType {
+  VOICE = 'VOICE',
+  WHATSAPP = 'WHATSAPP',
+  EMAIL = 'EMAIL',
+  WEB_CHAT = 'WEB_CHAT',
+  SMS = 'SMS',
+}
+
+export enum Direction {
+  INBOUND = 'INBOUND',
+  OUTBOUND = 'OUTBOUND',
+}
+
+export enum InteractionStatus {
+  QUEUED = 'QUEUED',
+  ROUTING = 'ROUTING',
+  RINGING = 'RINGING',
+  CONNECTED = 'CONNECTED',
+  ON_HOLD = 'ON_HOLD',
+  AFTER_CALL_WORK = 'AFTER_CALL_WORK',
+  COMPLETED = 'COMPLETED',
+  ABANDONED = 'ABANDONED',
+  TRANSFERRED = 'TRANSFERRED',
+  FAILED = 'FAILED',
+}
+
+export enum Sentiment {
+  POSITIVE = 'POSITIVE',
+  NEUTRAL = 'NEUTRAL',
+  NEGATIVE = 'NEGATIVE',
+  MIXED = 'MIXED',
+}
+
+export enum AiArtifactType {
+  TRANSCRIPTION = 'TRANSCRIPTION',
+  SENTIMENT = 'SENTIMENT',
+  SUGGESTED_REPLY = 'SUGGESTED_REPLY',
+  CALL_SUMMARY = 'CALL_SUMMARY',
+  TICKET_SUMMARY = 'TICKET_SUMMARY',
+  ACTION_ITEMS = 'ACTION_ITEMS',
+  FOLLOW_UP_DRAFT = 'FOLLOW_UP_DRAFT',
+  KNOWLEDGE_HIT = 'KNOWLEDGE_HIT',
+}
+
+export enum Priority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  URGENT = 'URGENT',
+}
+
+export enum CaseStatus {
+  OPEN = 'OPEN',
+  IN_PROGRESS = 'IN_PROGRESS',
+  PENDING_CUSTOMER = 'PENDING_CUSTOMER',
+  RESOLVED = 'RESOLVED',
+  CLOSED = 'CLOSED',
+}

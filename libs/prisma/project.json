@@ -1,0 +1,11 @@
+{
+  "name": "prisma",
+  "projectType": "library",
+  "sourceRoot": "libs/prisma/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": { "outputPath": "dist/libs/prisma", "main": "libs/prisma/src/index.ts", "tsConfig": "libs/prisma/tsconfig.lib.json" }
+    }
+  }
+}

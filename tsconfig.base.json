@@ -1,0 +1,37 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@mpower-platform/shared": ["libs/shared/src/index.ts"],
+      "@mpower-platform/shared/*": ["libs/shared/src/*"],
+      "@mpower-platform/ui": ["libs/ui/src/index.ts"],
+      "@mpower-platform/data-access": ["libs/data-access/src/index.ts"],
+      "@mpower-platform/auth": ["libs/auth/src/index.ts"],
+      "@mpower-platform/tenant": ["libs/tenant/src/index.ts"],
+      "@mpower-platform/prisma": ["libs/prisma/src/index.ts"],
+      "@mpower-platform/contracts": ["libs/shared/src/contracts/index.ts"]
+    },
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true
+  },
+  "exclude": ["node_modules", "tmp"]
+}
